@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Physics Explorer: Forces in Motion</title>
+  <!-- Google Fonts & simple styling -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f5f9ff 0%, #eef2f8 100%);
+      font-family: 'Inter', sans-serif;
+      color: #1a2c3e;
+      line-height: 1.5;
+      scroll-behavior: smooth;
+    }
+
+    /* main container */
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    /* header / hero */
+    .hero {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #0b3b5f, #1b6b8f);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      color: #2c4b66;
+      max-width: 700px;
+      margin: 0 auto;
+      border-bottom: 2px solid #cbdde9;
+      display: inline-block;
+      padding-bottom: 0.5rem;
+    }
+
+    .tagline {
+      margin-top: 0.8rem;
+      font-weight: 500;
+      color: #2c6e9e;
+    }
+
+    /* card layout */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(0px);
+      background: #ffffff;
+      border-radius: 2rem;
+      box-shadow: 0 20px 35px -12px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.02);
+      transition: all 0.25s ease;
+      overflow: hidden;
+      border: 1px solid rgba(100,148,180,0.2);
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 28px 38px -16px rgba(0,32,64,0.2);
+    }
+
+    .card-header {
+      background: #1f5e7e;
+      padding: 1.2rem 1.5rem;
+      color: white;
+    }
+
+    .card-header h2 {
+      font-weight: 600;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card-body {
+      padding: 1.6rem;
+    }
+
+    .force-list {
+      list-style: none;
+    }
+
+    .force-list li {
+      margin-bottom: 1rem;
+      padding-left: 1.8rem;
+      position: relative;
+      font-weight: 500;
+    }
+
+    .force-list li::before {
+      content: "⚡";
+      position: absolute;
+      left: 0;
+      color: #e67e22;
+      font-size: 1.2rem;
+    }
+
+    .force-desc {
+      font-size: 0.9rem;
+      color: #2c5368;
+      margin-top: 0.25rem;
+      font-weight: normal;
+      line-height: 1.4;
+    }
+
+    .law-box {
+      background: #eef4fc;
+      padding: 1rem;
+      border-radius: 1.2rem;
+      margin-top: 1rem;
+      border-left: 5px solid #1f5e7e;
+    }
+
+    .equation {
+      font-family: monospace;
+      font-size: 1.2rem;
+      background: #e9ecef;
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 12px;
+      font-weight: 600;
+      color: #0b3b5f;
+      margin: 0.5rem 0;
+    }
+
+    /* interactive sim panel */
+    .sim-card {
+      grid-column: span 1;
+      background: #ffffff;
+    }
+
+    .sim-container {
+      background: #f8fafd;
+      border-radius: 1.5rem;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    canvas {
+      background: #fefefe;
+      border-radius: 1.2rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+      display: block;
+      margin: 0 auto;
+      width: 100%;
+      height: auto;
+      border: 1px solid #cfdfed;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1.2rem;
+      margin: 1.2rem 0 0.8rem;
+    }
+
+    .control-group {
+      background: #eef2f6;
+      padding: 0.4rem 1rem;
+      border-radius: 60px;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .control-group label {
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    input[type="range"] {
+      width: 140px;
+      cursor: pointer;
+    }
+
+    .force-value {
+      font-weight: 700;
+      background: white;
+      padding: 0.2rem 0.7rem;
+      border-radius: 30px;
+      font-size: 0.85rem;
+    }
+
+    .status {
+      margin-top: 1rem;
+      font-weight: 500;
+      background: #e3f0f5;
+      display: inline-block;
+      padding: 0.3rem 1rem;
+      border-radius: 40px;
+    }
+
+    .footnote {
+      font-size: 0.8rem;
+      text-align: center;
+      margin-top: 1rem;
+      color: #4a6a7f;
+    }
+
+    button {
+      background: #1f5e7e;
+      border: none;
+      padding: 0.4rem 1rem;
+      border-radius: 30px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.1s;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    @media (max-width: 700px) {
+      .hero h1 { font-size: 2.2rem; }
+      .container { padding: 1rem; }
+      .controls { flex-direction: column; align-items: center; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="hero">
+    <h1>⚙️ Forces & Newton's Legacy ⚙️</h1>
+    <p>Understanding the invisible pushes and pulls that shape motion</p>
+    <div class="tagline">📐 "For every action, there is an equal and opposite reaction." — Newton's Third Law</div>
+  </div>
+
+  <!-- two column layout: info cards + interactive simulation -->
+  <div class="grid">
+    <!-- CARD 1: types of forces -->
+    <div class="card">
+      <div class="card-header">
+        <h2>🔽 Types of Forces</h2>
+      </div>
+      <div class="card-body">
+        <ul class="force-list">
+          <li><strong>Gravitational Force</strong> <span class="force-desc">Attraction between masses; weight = mg. Pulls objects toward Earth's center.</span></li>
+          <li><strong>Normal Force</strong> <span class="force-desc">Perpendicular contact force from surfaces; prevents objects from falling through.</span></li>
+          <li><strong>Friction Force</strong> <span class="force-desc">Opposes relative motion; static & kinetic friction.</span></li>
+          <li><strong>Tension Force</strong> <span class="force-desc">Transmitted through strings, ropes, or cables.</span></li>
+          <li><strong>Applied Force</strong> <span class="force-desc">Push or pull from an external agent (like a hand or engine).</span></li>
+          <li><strong>Spring Force</strong> <span class="force-desc">Restoring force proportional to displacement (Hooke's Law).</span></li>
+        </ul>
+        <div class="law-box">
+          <strong>📖 Key Insight:</strong> Forces are vector quantities — magnitude & direction. Net force causes acceleration (F = m·a).
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 2: Newton's laws -->
+    <div class="card">
+      <div class="card-header">
+        <h2>📜 Newton's Three Laws</h2>
+      </div>
+      <div class="card-body">
+        <div style="margin-bottom: 1rem;">
+          <div class="equation">1️⃣ Law of Inertia</div>
+          <p style="font-size:0.9rem;">An object at rest stays at rest, and an object in motion stays in motion with same speed & direction unless acted by a net external force.</p>
+        </div>
+        <div style="margin-bottom: 1rem;">
+          <div class="equation">2️⃣ F = m · a</div>
+          <p style="font-size:0.9rem;">Acceleration is directly proportional to net force, inversely proportional to mass. Direction of acceleration = direction of net force.</p>
+        </div>
+        <div>
+          <div class="equation">3️⃣ Action & Reaction</div>
+          <p style="font-size:0.9rem;">For every action force, there is an equal (in magnitude) and opposite (in direction) reaction force.</p>
+        </div>
+        <div class="law-box" style="margin-top: 0.8rem;">
+          🌍 <strong>Real world:</strong> Rocket propulsion, walking, car collisions — all explained by force interactions.
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 3: INTERACTIVE SIMULATION - FORCE & MOTION -->
+    <div class="card sim-card">
+      <div class="card-header">
+        <h2>🎮 Interactive Sim: Force & Acceleration</h2>
+      </div>
+      <div class="card-body">
+        <div class="sim-container">
+          <canvas id="forceCanvas" width="450" height="280" style="width:100%; height:auto; max-width:450px; aspect-ratio:450/280"></canvas>
+          <div class="controls">
+            <div class="control-group">
+              <label>💪 Applied Force (N)</label>
+              <input type="range" id="forceSlider" min="-60" max="60" value="25" step="2">
+              <span id="forceValDisplay" class="force-value">25 N</span>
+            </div>
+            <div class="control-group">
+              <label>⚖️ Mass (kg)</label>
+              <input type="range" id="massSlider" min="1" max="20" value="5" step="0.5">
+              <span id="massValDisplay" class="force-value">5 kg</span>
+            </div>
+            <button id="resetBtn">⟳ Reset Motion</button>
+          </div>
+          <div id="simStatus" class="status">🚀 Acceleration: 5.00 m/s² | Velocity: 0.00 m/s</div>
+          <div class="footnote">
+            ⚡ Net Force = Applied force (drag/friction neglected for simplicity). Real-time Newton's 2nd Law: a = F_net / m
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- additional real-world examples section -->
+  <div style="background: linear-gradient(120deg, #e7f0f9, #ffffff); border-radius: 1.8rem; padding: 1.5rem; margin-top: 1rem;">
+    <h3 style="display: flex; align-items: center; gap: 8px; margin-bottom: 1rem;">🌎 Forces in Everyday Life</h3>
+    <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: space-between;">
+      <div style="flex:1; min-width: 180px;"><strong>🛹 Skating</strong><br>Friction & applied force control speed. Lower friction = longer glide.</div>
+      <div style="flex:1; min-width: 180px;"><strong>🚗 Seatbelts</strong><br>Inertia keeps you moving forward; seatbelt provides opposite force.</div>
+      <div style="flex:1; min-width: 180px;"><strong>🌊 Tides</strong><br>Gravitational force from moon & sun pulling ocean water.</div>
+      <div style="flex:1; min-width: 180px;"><strong>✈️ Flight</strong><br>Lift (aerodynamic force) overcomes gravity, thrust overcomes drag.</div>
+    </div>
+  </div>
+
+  <!-- formula reference -->
+  <div style="text-align: center; margin-top: 2rem; font-size: 0.85rem; border-top: 1px solid #cbdfeb; padding-top: 1.8rem; color: #2c5a72;">
+    <span>📐 Fundamental force equations: <strong>F<sub>g</sub> = m·g</strong> &nbsp;|&nbsp; <strong>F<sub>fric</sub> = μ·N</strong> &nbsp;|&nbsp; <strong>F<sub>spring</sub> = -k·x</strong> &nbsp;|&nbsp; <strong>ΣF = m·a</strong></span>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ----- CANVAS & SIMULATION (Newton's 2nd law: dynamic motion with applied force)
+    const canvas = document.getElementById('forceCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // set canvas explicit dimensions for crisp drawing (preserve ratio)
+    const canvasWidth = 450;
+    const canvasHeight = 280;
+    canvas.width = canvasWidth;
+    canvas.height = canvasHeight;
+    canvas.style.width = '100%';
+    canvas.style.height = 'auto';
+
+    // simulation state
+    let position = canvasWidth * 0.2;       // start x (px) from left edge
+    let velocity = 0;                       // px per second (but we'll use time delta)
+    let lastTimestamp = 0;
+    let animationId = null;
+
+    // physical parameters (real world units)
+    let appliedForce = 25;      // Newtons (positive to right, negative to left)
+    let mass = 5;               // kg
+
+    // boundaries: box moves within left/right margins (minX, maxX)
+    const minX = 40;
+    const maxX = canvasWidth - 70;
+    // block geometry
+    const blockWidth = 48;
+    const blockHeight = 48;
+
+    // UI elements
+    const forceSlider = document.getElementById('forceSlider');
+    const massSlider = document.getElementById('massSlider');
+    const forceValDisplay = document.getElementById('forceValDisplay');
+    const massValDisplay = document.getElementById('massValDisplay');
+    const simStatusDiv = document.getElementById('simStatus');
+    const resetBtn = document.getElementById('resetBtn');
+
+    // Helper: update displayed force & mass and recalc state (no reset, keeps velocity)
+    function updateParamsFromUI() {
+      appliedForce = parseFloat(forceSlider.value);
+      mass = parseFloat(massSlider.value);
+      forceValDisplay.innerText = appliedForce.toFixed(0) + " N";
+      massValDisplay.innerText = mass.toFixed(1) + " kg";
+      updateStatusText();
+    }
+
+    // compute acceleration based on F = m*a => a = F_net / m (we ignore other forces for clarity)
+    function getAcceleration() {
+      // Net force = applied force (no friction/drag to keep interactive & clear)
+      // but we can add subtle damping? optional but keep clean: pure Newtonian with boundaries
+      return appliedForce / mass;
+    }
+
+    // update status line with real-time acceleration and velocity
+    function updateStatusText() {
+      let acc = getAcceleration();
+      let velAbs = Math.abs(velocity);
+      // velocity is in px/s, but we can also show approximate m/s? But we map 1 m/s = 30 px/s roughly for visual.
+      // For educational purpose, show virtual speed: "sim speed" but we note that it's visual.
+      // better: we show actual kinematic values relative to simulation scaling.
+      // Since simulation uses real physics, we can define a scaling: 1 m/s² → 45 px/s² visual mapping?
+      // For intuitiveness: show acceleration value in m/s², velocity in "units: sim speed"
+      let velMapped = (velocity / 35).toFixed(2); // scale to readable number
+      simStatusDiv.innerHTML = `📈 Acceleration: ${acc.toFixed(2)} m/s² &nbsp;|&nbsp; 🧭 Velocity: ${velocity.toFixed(1)} px/s (≈ ${velMapped} sim units/s)`;
+    }
+
+    // update canvas: draw background, force vector arrow, and moving block
+    function draw() {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+      
+      // background / floor style
+      ctx.fillStyle = "#f1f7fc";
+      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+      // subtle grid
+      ctx.beginPath();
+      ctx.strokeStyle = "#cbdbe2";
+      ctx.lineWidth = 0.6;
+      for (let y = 0; y < canvasHeight; y += 30) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvasWidth, y);
+        ctx.stroke();
+      }
+      for (let x = 0; x < canvasWidth; x += 40) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvasHeight);
+        ctx.stroke();
+      }
+      
+      // draw "force arrow" based on applied force (direction & magnitude)
+      const arrowStartX = canvasWidth - 70;
+      const arrowStartY = 35;
+      const maxArrowLen = 55;
+      let arrowLength = (Math.abs(appliedForce) / 70) * maxArrowLen;
+      arrowLength = Math.min(arrowLength, maxArrowLen);
+      const direction = appliedForce >= 0 ? 1 : -1;
+      const arrowEndX = arrowStartX + direction * arrowLength;
+      
+      ctx.beginPath();
+      ctx.moveTo(arrowStartX, arrowStartY);
+      ctx.lineTo(arrowEndX, arrowStartY);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = appliedForce >= 0 ? "#e67e22" : "#e63946";
+      ctx.stroke();
+      // arrowhead
+      const angle = direction === 1 ? 0 : Math.PI;
+      const headSize = 8;
+      const headX = arrowEndX;
+      const headY = arrowStartY;
+      ctx.beginPath();
+      ctx.moveTo(headX, headY);
+      ctx.lineTo(headX - headSize * Math.cos(angle - Math.PI/6), headY - headSize * Math.sin(angle - Math.PI/6));
+      ctx.lineTo(headX - headSize * Math.cos(angle + Math.PI/6), headY - headSize * Math.sin(angle + Math.PI/6));
+      ctx.fillStyle = appliedForce >= 0 ? "#e67e22" : "#e63946";
+      ctx.fill();
+      ctx.fillStyle = "#1f4e6e";
+      ctx.font = "bold 13px 'Inter'";
+      ctx.fillText(`F_app = ${appliedForce.toFixed(0)} N`, arrowStartX - 20, arrowStartY - 5);
+      
+      // draw mass label on top
+      ctx.fillStyle = "#115a7a";
+      ctx.font = "500 12px 'Inter'";
+      ctx.fillText(`m = ${mass.toFixed(1)} kg`, canvasWidth - 85, canvasHeight - 18);
+      
+      // Draw the block (rounded rectangle)
+      let blockX = position;
+      let blockY = canvasHeight - blockHeight - 12;
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#3a7ca5";
+      ctx.shadowColor = "rgba(0,0,0,0.1)";
+      ctx.fillRect(blockX, blockY, blockWidth, blockHeight);
+      ctx.fillStyle = "#ffffffcc";
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillText("■", blockX+12, blockY+32);
+      ctx.fillStyle = "#0f2f3f";
+      ctx.font = "10px monospace";
+      ctx.fillText("mass", blockX+12, blockY+42);
+      
+      // draw force vector on block (small indicator)
+      if (Math.abs(appliedForce) > 0.5) {
+        ctx.beginPath();
+        let arrowBlockX = blockX + blockWidth/2;
+        let arrowBlockY = blockY + blockHeight/2;
+        let lenOnBlock = Math.min(28, 15 + Math.abs(appliedForce)/6);
+        let dirX = appliedForce > 0 ? 1 : -1;
+        ctx.moveTo(arrowBlockX, arrowBlockY);
+        ctx.lineTo(arrowBlockX + dirX * lenOnBlock, arrowBlockY);
+        ctx.strokeStyle = "#f39c12";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.fillStyle = "#f39c12";
+        ctx.beginPath();
+        let tipX = arrowBlockX + dirX * lenOnBlock;
+        ctx.moveTo(tipX, arrowBlockY);
+        ctx.lineTo(tipX - dirX * 5, arrowBlockY-4);
+        ctx.lineTo(tipX - dirX * 5, arrowBlockY+4);
+        ctx.fill();
+      }
+      
+      // boundary markers
+      ctx.fillStyle = "#a0b9cc";
+      ctx.font = "9px monospace";
+      ctx.fillText("← left wall", minX-5, blockY+25);
+      ctx.fillText("right wall →", maxX+5, blockY+25);
+    }
+    
+    // physics update (Euler integration) using time delta (seconds)
+    let previousTime = null;
+    function updatePhysics(nowMs) {
+      if (!previousTime) {
+        previousTime = nowMs;
+        return;
+      }
+      let dt = Math.min(0.033, (nowMs - previousTime) / 1000); // max 33ms
+      if (dt <= 0) return;
+      
+      // compute acceleration
+      let acc = getAcceleration();   // m/s² but we treat as px/s² due to mapping (1 m = 1 px scaling for simplicity)
+      // Actually we treat positions in pixels, and force in newtons, mass in kg -> acceleration in px/s²? 
+      // For proper visual, we use direct physics interpretation: the acceleration value (in m/s²) directly changes velocity (px/s) because the display is arbitrary.
+      // This gives correct qualitative behaviour: higher force => higher acceleration; higher mass => lower acceleration.
+      velocity += acc * dt * 35;    // scaling factor 35 makes motion smooth & visible (but physics linear relationship preserved)
+      // optional: small damping factor to avoid infinite drift? but boundaries handle it.
+      // Apply velocity to position
+      position += velocity * dt;
+      
+      // collisions with boundaries (elastic but with loss? keep within limits with reverse velocity & small restitution)
+      if (position <= minX) {
+        position = minX;
+        velocity = -velocity * 0.45;  // lose some energy, feels natural
+        if (Math.abs(velocity) < 0.5) velocity = 0;
+      }
+      if (position + blockWidth >= maxX) {
+        position = maxX - blockWidth;
+        velocity = -velocity * 0.45;
+        if (Math.abs(velocity) < 0.5) velocity = 0;
+      }
+      
+      // clamp position just in case
+      position = Math.min(maxX - blockWidth, Math.max(minX, position));
+      
+      // update status display
+      updateStatusText();
+    }
+    
+    // animation loop
+    function animate(timestamp) {
+      if (!canvas.isConnected) return;
+      updatePhysics(timestamp);
+      draw();
+      previousTime = timestamp;
+      animationId = requestAnimationFrame(animate);
+    }
+    
+    // reset motion (position and velocity zero)
+    function resetMotion() {
+      position = canvasWidth * 0.2;
+      if (position < minX) position = minX;
+      if (position + blockWidth > maxX) position = maxX - blockWidth;
+      velocity = 0;
+      previousTime = null;   // reset delta reference to avoid dt spike
+      updateStatusText();
+      draw();
+    }
+    
+    // Event listeners for sliders
+    function forceSliderChange() {
+      updateParamsFromUI();
+      // no reset; just acceleration changes dynamically, good demonstration of F=ma
+    }
+    
+    function massSliderChange() {
+      updateParamsFromUI();
+    }
+    
+    forceSlider.addEventListener('input', forceSliderChange);
+    massSlider.addEventListener('input', massSliderChange);
+    resetBtn.addEventListener('click', () => {
+      resetMotion();
+    });
+    
+    // initial setup
+    updateParamsFromUI();
+    resetMotion();
+    draw();
+    
+    // start animation
+    animationId = requestAnimationFrame(animate);
+    
+    // clean up on page unload (optional)
+    window.addEventListener('beforeunload', () => {
+      if (animationId) cancelAnimationFrame(animationId);
+    });
+  })();
+</script>
+</body>
+</html>
